@@ -10,10 +10,20 @@ import notaItemRoutes from "./notaItem.route";
 import dashboardRoutes from "./dashboard.route";
 import { authMiddleware } from "../middleware/auth.middleware";
 import errorRoutes from "./error.route";
+import prisma from "../../../prisma";
 
 const routes = Router();
 
 // Rota pública
+routes.get("/health", async (_req: Request, res: Response) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.status(200).send("OK");
+  } catch {
+    res.status(503).send("FALHA");
+  }
+});
+
 routes.use("/usuario", usuarioRoutes);
 
 // Rotas protegidas

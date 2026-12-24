@@ -7,8 +7,7 @@ function generateImageUrl(foto: string | null): string | null {
     return foto;
   }
 
-  const baseUrl = import.meta.env.VITE_API_BASEURL;
-  return new URL(foto, baseUrl).toString();
+  return new URL(foto, window.location.origin).toString();
 }
 
 export default generateImageUrl;
