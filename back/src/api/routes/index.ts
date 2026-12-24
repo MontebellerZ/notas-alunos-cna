@@ -1,6 +1,5 @@
-import { NextFunction, Request, Response, Router } from "express";
+import { Request, Response, Router } from "express";
 import usuarioRoutes from "./usuario.route";
-import { HttpError } from "../errors/errors";
 import turmaRoutes from "./turma.route";
 import alunoRoutes from "./aluno.route";
 import atividadeRoutes from "./atividade.route";
@@ -9,7 +8,6 @@ import notaRoutes from "./nota.route";
 import notaItemRoutes from "./notaItem.route";
 import dashboardRoutes from "./dashboard.route";
 import { authMiddleware } from "../middleware/auth.middleware";
-import errorRoutes from "./error.route";
 import prisma from "../../../prisma";
 
 const routes = Router();
@@ -35,7 +33,5 @@ routes.use("/atividade-item", atividadeItemRoutes);
 routes.use("/nota", notaRoutes);
 routes.use("/nota-item", notaItemRoutes);
 routes.use("/dashboard", dashboardRoutes);
-
-routes.use(errorRoutes);
 
 export default routes;

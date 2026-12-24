@@ -81,3 +81,47 @@ if [[ "$ready" != true ]]; then
 fi
 
 echo "Migration aplicada e /health respondeu 200 OK."
+
+check_http() {
+  local method="$1" path="$2" expected="$3" body="${4:-}" authorization="${5:-}" expected_body="${6:-}"
+  docker exec "$api_id" node -e '
+    const [method, path, expected, body, authorization, expectedBody] = process.argv.slice(1);
+    const headers = {};
+    if (body) headers["Content-Type"] = "application/json";
+    if (authorization) headers.Authorization = authorization;
+    const requestBody = body === "__oversized__"
+      ? JSON.stringify({ data: "x".repeat(21 * 1024 * 1024) })
+      : body || undefined;
+    fetch(`http://127.0.0.1:8080${path}`, {
+      method, headers, body: requestBody, signal: AbortSignal.timeout(30000),
+    }).then(async response => {
+      const text = await response.text();
+      if (response.status !== Number(expected)) {
+        console.error(`${method} ${path}: status ${response.status}, esperado ${expected}`);
+        process.exitCode = 1;
+      } else if ((response.headers.get("content-type") || "").startsWith("text/html")) {
+        console.error(`${method} ${path}: resposta HTML inesperada`);
+        process.exitCode = 1;
+      } else if (expectedBody && text !== expectedBody) {
+        console.error(`${method} ${path}: mensagem inesperada`);
+        process.exitCode = 1;
+      } else {
+        console.log(`${method} ${path}: ${response.status}`);
+      }
+    }).catch(error => {
+      console.error(`${method} ${path}: ${error.message}`);
+      process.exitCode = 1;
+    });
+  ' "$method" "$path" "$expected" "$body" "$authorization" "$expected_body"
+}
+
+check_http GET /turma 401 "" "" "Token não informado."
+check_http GET /turma 401 "" "Bearer invalido" "Token inválido ou expirado."
+check_http GET /uploads/nao-existe.png 404 "" "" "Recurso não encontrado"
+check_http POST /usuario/login 400 "{" "" "Requisição inválida"
+check_http POST /usuario/login 413 "__oversized__" "" "Corpo da requisição muito grande"
+
+token=$(docker exec "$api_id" node -e \
+  'console.log(require("jsonwebtoken").sign({ id: 1, email: "ci@example.invalid" }, process.env.JWT_SECRET))')
+if [[ -n "${GITHUB_ACTIONS:-}" ]]; then echo "::add-mask::$token"; fi
+check_http GET /nao-existe 404 "" "Bearer $token" "Rota não encontrada"
