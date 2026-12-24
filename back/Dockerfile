@@ -1,5 +1,7 @@
 FROM node:22-bookworm-slim AS builder
 
+RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 COPY package.json yarn.lock ./
@@ -14,6 +16,8 @@ RUN yarn prisma:generate
 RUN yarn build
 
 FROM node:22-bookworm-slim AS runtime
+
+RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
