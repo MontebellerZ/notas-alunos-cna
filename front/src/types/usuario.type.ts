@@ -1,6 +1,5 @@
 export type TUsuarioCredencial = {
   email: string;
-  senha: string;
 };
 
 export type TUsuario = {

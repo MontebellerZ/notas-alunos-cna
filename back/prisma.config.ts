@@ -1,7 +1,4 @@
 import { defineConfig } from "prisma/config";
-import gerarCaminhoBanco from "./prisma/gerarCaminhoBanco";
-
-const { dbUrl } = gerarCaminhoBanco();
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
@@ -9,6 +6,6 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: dbUrl,
+    url: process.env.DATABASE_URL,
   },
 });

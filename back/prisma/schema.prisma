@@ -3,14 +3,14 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "sqlserver"
 }
 
 model Usuario {
   id     Int     @id @default(autoincrement())
   email  String  @unique
   nome   String?
-  foto   String?
+  foto   String? @db.NVarChar(Max)
   senha  String?
   turmas Turma[]
   admin  Boolean @default(false)
@@ -23,7 +23,7 @@ model Turma {
   situacao   String?
   inicio     String?
   fim        String?
-  aulasJson  String       @default("[]") @map("aulas_json")
+  aulasJson  String       @default("[]") @map("aulas_json") @db.NVarChar(Max)
   alunos     TurmaAluno[]
   atividades Atividade[]
   usuario    Usuario      @relation(fields: [usuarioId], references: [id])
@@ -86,9 +86,9 @@ model Nota {
 model NotaItem {
   id              Int           @id @default(autoincrement())
   valor           Float?
-  nota            Nota          @relation(fields: [notaId], references: [id])
+  nota            Nota          @relation(fields: [notaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   notaId          Int
-  atividadeItem   AtividadeItem @relation(fields: [atividadeItemId], references: [id])
+  atividadeItem   AtividadeItem @relation(fields: [atividadeItemId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   atividadeItemId Int
   ativo           Boolean       @default(true)
 }
