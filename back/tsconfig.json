@@ -3,6 +3,11 @@
     "resolveJsonModule": true,
     "target": "esnext",
     "module": "nodenext",
+    "rootDir": ".",
+    "outDir": "dist",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
     "types": ["node", "multer"]
-  }
+  },
+  "include": ["src/**/*.ts", "prisma/**/*.ts"]
 }
