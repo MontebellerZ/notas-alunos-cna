@@ -42,6 +42,10 @@ jobs:
         working-directory: back
         run: yarn build
 
+      - name: Test API
+        working-directory: back
+        run: yarn test
+
       - name: Install frontend dependencies
         working-directory: front
         run: yarn install --frozen-lockfile

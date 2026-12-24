@@ -128,5 +128,3 @@ END;
 THROW
 
 END CATCH
-
-Done in 2.16s.
