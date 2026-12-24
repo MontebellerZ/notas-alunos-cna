@@ -63,6 +63,11 @@ jobs:
         with:
           context: ./back
           push: false
+          load: true
+          tags: notas-cna-api:ci
+
+      - name: Test SQL Server migration and API health
+        run: bash back/test/integration-sqlserver.sh notas-cna-api:ci
 
       - name: Validate web image
         uses: docker/build-push-action@v6
