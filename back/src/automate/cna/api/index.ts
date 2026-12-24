@@ -6,14 +6,13 @@ import { TAulaAutomacao } from "../../../types/aulaAutomacao.type";
 import { NotAuthorizedError } from "../../../api/errors/errors";
 
 class CnaApi {
-  private static api = createInstance();
-
   static async login(email: string, password: string): Promise<void> {
+    const api = createInstance();
     const params = new URLSearchParams();
     params.append("Email", email);
     params.append("Password", password);
 
-    const result = await this.api
+    const result = await api
       .post("/Account/Login", params, {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
       })
@@ -37,10 +36,11 @@ class CnaApi {
   }
 
   static async buscarTurmas(): Promise<TTurmaAutomacao[]> {
+    const api = createInstance();
     const turmas: TTurmaAutomacao[] = [];
 
     while (true) {
-      const response = await this.api.get<string>("/Turma/Load", { params: { PageIndex: 1 } });
+      const response = await api.get<string>("/Turma/Load", { params: { PageIndex: 1 } });
       if (!response.data?.trim()) break;
 
       const html = cheerio.load(response.data);

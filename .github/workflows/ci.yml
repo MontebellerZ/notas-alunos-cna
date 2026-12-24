@@ -35,6 +35,8 @@ jobs:
       - name: Generate Prisma client
         working-directory: back
         run: yarn prisma:generate
+        env:
+          DATABASE_URL: sqlserver://sa:Placeholder1!@localhost:1433;database=placeholder;encrypt=true;trustServerCertificate=true
 
       - name: Build API
         working-directory: back

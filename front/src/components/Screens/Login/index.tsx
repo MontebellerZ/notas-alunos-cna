@@ -13,13 +13,19 @@ function Login() {
   const navigate = useNavigate();
 
   const credenciaisSalvas = CredenciaisStorage.get();
+  const emailSalvo = typeof credenciaisSalvas?.email === "string" ? credenciaisSalvas.email : "";
+  if (emailSalvo) {
+    CredenciaisStorage.save({ email: emailSalvo });
+  } else if (credenciaisSalvas) {
+    CredenciaisStorage.delete();
+  }
 
-  const [email, setEmail] = useState(credenciaisSalvas?.email ?? "");
-  const [senha, setSenha] = useState(credenciaisSalvas?.senha ?? "");
-  const [manter, setManter] = useState(!!credenciaisSalvas);
+  const [email, setEmail] = useState(emailSalvo);
+  const [senha, setSenha] = useState("");
+  const [manter, setManter] = useState(!!emailSalvo);
   const [isLoading, setIsLoading] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
-  const [senhaManual, setSenhaManual] = useState(!credenciaisSalvas?.senha);
+  const [senhaManual, setSenhaManual] = useState(true);
 
   const SENHA_PLACEHOLDER = "______";
 
@@ -38,7 +44,7 @@ function Login() {
         toast.success(`Login realizado com sucesso!`);
         TokenStorage.save(token);
         UsuarioStorage.save(usuario);
-        if (manter) CredenciaisStorage.save({ email, senha });
+        if (manter) CredenciaisStorage.save({ email });
         else CredenciaisStorage.delete();
         navigate("/main");
       })

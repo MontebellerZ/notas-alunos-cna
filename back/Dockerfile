@@ -9,6 +9,7 @@ COPY tsconfig.json prisma.config.ts ./
 COPY prisma ./prisma
 COPY src ./src
 
+ENV DATABASE_URL="sqlserver://sa:Placeholder1!@localhost:1433;database=placeholder;encrypt=true;trustServerCertificate=true"
 RUN yarn prisma:generate
 RUN yarn build
 

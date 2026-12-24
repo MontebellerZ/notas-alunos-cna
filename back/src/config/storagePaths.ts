@@ -6,6 +6,9 @@ class StoragePaths {
   static profileImagesDir = "perfil";
 
   static getUploadsRootDir() {
+    if (process.env.UPLOADS_DIR) {
+      return path.resolve(process.env.UPLOADS_DIR);
+    }
     return path.resolve(__dirname, "..", "..", "uploads");
   }
 
