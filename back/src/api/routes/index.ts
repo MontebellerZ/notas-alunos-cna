@@ -12,13 +12,30 @@ import prisma from "../../../prisma";
 
 const routes = Router();
 
-// Rota pública
-routes.get("/health", async (_req: Request, res: Response) => {
+// Rotas públicas
+routes.get("/health", (_req: Request, res: Response) => {
+  res.set("Cache-Control", "no-store").status(200).json({ status: "ok" });
+});
+
+routes.get("/health/db", async (_req: Request, res: Response) => {
+  res.set("Cache-Control", "no-store");
+  const timeoutError = new Error("Tempo limite do health check do banco excedido");
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    await prisma.$queryRaw`SELECT 1`;
-    res.status(200).send("OK");
-  } catch {
-    res.status(503).send("FALHA");
+    await Promise.race([
+      prisma.$queryRaw`SELECT 1`,
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => reject(timeoutError), 3000);
+      }),
+    ]);
+    res.status(200).json({ status: "ok" });
+  } catch (error) {
+    console.warn(error === timeoutError
+      ? "Tempo limite do health check do banco excedido"
+      : "Falha no health check do banco");
+    res.status(503).json({ status: "fail" });
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
   }
 });
 
