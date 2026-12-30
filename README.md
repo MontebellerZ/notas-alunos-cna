@@ -28,13 +28,18 @@ yarn --cwd front dev:web
 
 O frontend espera a API em `VITE_API_BASEURL`. Em desenvolvimento use, por exemplo, `http://localhost:8080/`.
 
+A API aquece duas conexoes SQL Server na inicializacao. O pool mantem duas conexoes
+ja abertas durante a ociosidade, permite ate dez e fecha as excedentes apos cinco
+minutos ociosas. `SQL_POOL_IDLE_TIMEOUT_MS` pode sobrescrever esse tempo em
+milissegundos (por exemplo, no teste de integracao); nao e obrigatoria.
+
 ## Migrations
 
 Com `DATABASE_URL` configurada, crie uma nova migration a partir do schema:
 
 ```powershell
 Set-Location back
-$env:DATABASE_URL='sqlserver://usuario:senha@host:1433;database=notas_cna;encrypt=true;trustServerCertificate=true'
+$env:DATABASE_URL='sqlserver://host:1433;database=notas_cna;user=usuario;password=senha;encrypt=true;trustServerCertificate=true'
 yarn prisma migrate dev --name descricao_da_migration
 ```
 
